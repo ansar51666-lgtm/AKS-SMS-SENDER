@@ -14,10 +14,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - uses: gradle/gradle-build-action@v3
+      - name: Ensure gradlew exists
+        run: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
+          chmod +x gradlew
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace | tail -n 80
+        run: ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
